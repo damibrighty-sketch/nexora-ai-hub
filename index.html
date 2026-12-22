@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:,">
+<title>Nexora AI Hub — Prototype</title>
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:#0b1220;color:#eaf2fa;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:#9cc8ec}
+  button,input,select,textarea{font:inherit}
+  button,select,input{min-height:48px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px}
+  /* ---------- top nav ---------- */
+  .nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
+  .nav a{
+    display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;
+    border:1px solid #263650;border-radius:999px;color:#cfe2f3;text-decoration:none;
+    background:#101b2e;font-size:14px;font-weight:600;
+  }
+  .nav a:hover{border-color:#4d7396;color:#fff}
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1fr;gap:28px;padding:26px 0 10px;align-items:center}
+  @media(min-width:860px){.hero{grid-template-columns:1.15fr .85fr;padding-top:44px}}
+  .eyebrow{color:#8fc1e9;font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase;margin:0 0 10px}
+  h1{font-size:40px;line-height:1.08;margin:0 0 14px;letter-spacing:-.02em}
+  h1 .steel{color:#8fc1e9}
+  @media(min-width:860px){h1{font-size:56px}}
+  .lede{color:#b7cadd;font-size:17px;margin:0 0 20px;max-width:34em}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+  .pills li{border:1px solid #2b425f;background:#101b2e;color:#cfe2f3;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+  .pills li b{color:#8fc1e9}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:50px;padding:12px 20px;border-radius:12px;border:1px solid #3d6184;
+    background:#2e5d8a;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px;
+  }
+  .btn:hover{background:#37709f}
+  .btn.ghost{background:#101b2e;color:#cfe2f3;border-color:#263650}
+  .btn.ghost:hover{border-color:#4d7396;color:#fff}
+  .btn.small{min-height:44px;padding:9px 14px;font-size:14px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  /* phone mock */
+  .phone{
+    width:min(320px,100%);margin:0 auto;background:#0e1828;border:1px solid #2b425f;
+    border-radius:34px;padding:14px 14px 18px;box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .phone .notch{width:90px;height:5px;border-radius:99px;background:#263650;margin:2px auto 14px}
+  .phone h3{margin:0 0 2px;font-size:19px}
+  .phone .sub{color:#93a9c0;font-size:13px;margin:0 0 14px}
+  .phone .row{display:flex;align-items:center;gap:11px;background:#14233a;border:1px solid #22354f;border-radius:14px;padding:11px 12px;margin-bottom:9px}
+  .phone .row b{font-size:14px;display:block;line-height:1.25}
+  .phone .row span{font-size:12px;color:#93a9c0;display:block}
+  .phone .dot{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:#1d3a5c;display:flex;align-items:center;justify-content:center}
+  .phone .dot svg{width:19px;height:19px;stroke:#9cc8ec;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .phone .bar{margin-top:14px;background:#2e5d8a;border-radius:12px;text-align:center;padding:13px;font-weight:700;font-size:14px}
+  .phone .foot{text-align:center;color:#7e95ad;font-size:12px;margin:11px 0 0}
+  /* ---------- sections ---------- */
+  section{padding-top:52px}
+  h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+  @media(min-width:860px){h2{font-size:34px}}
+  .section-lede{color:#b7cadd;margin:0 0 22px;max-width:46em}
+  .panel{background:#101b2e;border:1px solid #22354f;border-radius:18px;padding:20px}
+  @media(min-width:700px){.panel{padding:26px}}
+  /* task picker */
+  .tasks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
+  @media(min-width:760px){.tasks{grid-template-columns:repeat(3,1fr)}}
+  .task{
+    text-align:left;background:#0e1828;border:1px solid #263650;border-radius:14px;
+    padding:15px;cursor:pointer;color:#eaf2fa;min-height:92px;width:100%;
+  }
+  .task svg{width:22px;height:22px;stroke:#8fc1e9;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+  .task b{display:block;font-size:15px;line-height:1.25}
+  .task span{color:#93a9c0;font-size:12.5px;display:block;margin-top:3px;line-height:1.4}
+  .task.active{border-color:#6fa8cf;background:#16283f;box-shadow:inset 0 0 0 1px #6fa8cf}
+  /* form */
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:860px){.grid.two{grid-template-columns:1fr 1fr}.grid.side{grid-template-columns:1.2fr .8fr}}
+  label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+  label .hint{font-weight:400;color:#93a9c0}
+  textarea,input[type="text"],input[type="password"],select{
+    width:100%;background:#0b1424;border:1px solid #2b425f;border-radius:12px;
+    color:#eaf2fa;padding:12px 13px;font-size:16px;
+  }
+  textarea{min-height:104px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:2px solid #6fa8cf;outline-offset:1px;border-color:#6fa8cf}
+  .field{margin-bottom:16px}
+  .route{
+    background:#0e2238;border:1px solid #2b4a6b;border-radius:12px;padding:13px 15px;
+    font-size:14px;color:#cfe2f3;margin-bottom:16px;
+  }
+  .route b{color:#8fc1e9}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+  .status{font-size:14px;color:#a9c6de;min-height:22px;margin:14px 0 0}
+  .status.warn{color:#f2c879}
+  .status.err{color:#f49a9a}
+  .status.ok{color:#7fd8b2}
+  /* result */
+  .result{margin-top:20px;border-top:1px solid #22354f;padding-top:20px;display:none}
+  .result.show{display:block}
+  .result-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .result-head h3{margin:0;font-size:19px}
+  .badge{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;border:1px solid #2b4a6b;color:#9cc8ec;background:#0e2238}
+  .badge.offline{border-color:#5c4a26;color:#f2c879;background:#2a2110}
+  .output{
+    background:#0b1424;border:1px solid #22354f;border-radius:14px;padding:18px;
+    white-space:pre-wrap;word-break:break-word;font-size:15px;color:#dcebf7;max-height:560px;overflow:auto;
+  }
+  .result img.gen{width:100%;height:auto;border-radius:14px;border:1px solid #22354f;display:block;margin-bottom:14px;background:#0b1424}
+  /* provider cards */
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:700px){.cards{grid-template-columns:1fr 1fr}}
+  @media(min-width:1000px){.cards.three{grid-template-columns:repeat(3,1fr)}}
+  .card{background:#101b2e;border:1px solid #22354f;border-radius:16px;padding:19px}
+  .card h3{margin:0 0 4px;font-size:17px}
+  .card .kind{color:#8fc1e9;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .card p{color:#b7cadd;font-size:14.5px;margin:8px 0}
+  .card ul{margin:8px 0 0;padding-left:18px;color:#b7cadd;font-size:14px}
+  .card li{margin-bottom:5px}
+  .card a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;font-size:14px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .tag.free{background:#123528;color:#7fd8b2;border:1px solid #1f5c44}
+  .tag.key{background:#2a2110;color:#f2c879;border:1px solid #5c4a26}
+  /* flow */
+  .flow{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:820px){.flow{grid-template-columns:repeat(4,1fr)}}
+  .step{background:#101b2e;border:1px solid #22354f;border-radius:16px;padding:18px}
+  .step .num{width:34px;height:34px;border-radius:50%;background:#2e5d8a;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+  .step h3{margin:0 0 6px;font-size:16px}
+  .step p{margin:0;color:#b7cadd;font-size:14px}
+  /* code */
+  pre.code{
+    background:#081020;border:1px solid #22354f;border-radius:14px;padding:17px;
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono",monospace;
+    font-size:13px;line-height:1.65;color:#c4dcf2;white-space:pre-wrap;word-break:break-word;margin:0;
+  }
+  .code-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .code-head h3{margin:0;font-size:16px}
+  /* checklist */
+  .check{list-style:none;margin:0;padding:0}
+  .check li{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #1b2c44;color:#c9daeb;font-size:15px}
+  .check li:last-child{border-bottom:0}
+  .check .tick{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#123528;border:1px solid #1f5c44;color:#7fd8b2;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:1px}
+  .check b{color:#fff}
+  /* roadmap */
+  .phase{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.phase{grid-template-columns:1fr 1fr}}
+  .phase .card .when{color:#8fc1e9;font-weight:700;font-size:13px}
+  ol.next{margin:0;padding-left:22px;color:#c9daeb}
+  ol.next li{margin-bottom:12px}
+  ol.next b{color:#fff}
+  .note{background:#0e2238;border:1px solid #2b4a6b;border-radius:14px;padding:16px 18px;color:#cfe2f3;font-size:14.5px}
+  .note b{color:#8fc1e9}
+  .warnbox{background:#241b0d;border:1px solid #5c4a26;border-radius:14px;padding:16px 18px;color:#f0ddba;font-size:14.5px}
+  .warnbox b{color:#f2c879}
+  footer{margin-top:56px;border-top:1px solid #1b2c44;padding-top:20px;color:#7e95ad;font-size:13.5px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#create">Create</a>
+    <a href="#providers">Free providers</a>
+    <a href="#plan">The plan</a>
+    <a href="#apk">APK structure</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Nexora Lab · Prototype v1</p>
+      <h1>One hub.<br><span class="steel">Every free AI route.</span></h1>
+      <p class="lede">Pick a task — video, script, image, voice, captions or any question. The hub sends it to a free AI provider, and if that one hits its limit, it falls back to the next. Built phone-first, ready to wrap as an APK.</p>
+      <ul class="pills">
+        <li><b>Android 8.0+</b> · API 26 minimum</li>
+        <li><b>₦0</b> to run v1</li>
+        <li>Your key, <b>your phone only</b></li>
+        <li>PWA first → <b>APK next</b></li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn" href="#create">Try the prototype</a>
+        <a class="btn ghost" href="#apk">See APK structure</a>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="Phone preview of the app">
+      <div class="notch"></div>
+      <h3>Nexora AI Hub</h3>
+      <p class="sub">What do you want to create?</p>
+      <div class="row"><span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div><b>Video Maker</b><span>Script → scenes → voice → MP4</span></div></div>
+      <div class="row"><span class="dot"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><div><b>Script &amp; Chat</b><span>Gemini · Groq · OpenRouter free</span></div></div>
+      <div class="row"><span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><div><b>Image</b><span>Pollinations — no key needed</span></div></div>
+      <div class="row"><span class="dot"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M16 9a4 4 0 010 6"/></svg></span><div><b>Voiceover</b><span>Phone voice — no key needed</span></div></div>
+      <div class="bar">Create</div>
+      <p class="foot">Runs on Android 8.0 and higher</p>
+    </div>
+  </header>
+
+  <!-- ============ CREATE ============ -->
+  <section id="create">
+    <h2>Create — try it now</h2>
+    <p class="section-lede">Image and Voice work with no key at all. Text tasks work offline as a starter plan, or connect one free key below and the AI writes it for real.</p>
+
+    <div class="panel">
+      <div class="tasks" id="tasks" role="group" aria-label="Choose a task">
+        <button type="button" class="task active" data-task="video">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+          <b>Video Maker</b><span>Hook, scenes, voice lines, captions, CTA</span>
+        </button>
+        <button type="button" class="task" data-task="script">
+          <svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          <b>Script</b><span>TikTok, Reels, Shorts, adverts</span>
+        </button>
+        <button type="button" class="task" data-task="image">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+          <b>Image</b><span>Free generation, no key</span>
+        </button>
+        <button type="button" class="task" data-task="voice">
+          <svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M16 9a4 4 0 010 6"/></svg>
+          <b>Voiceover</b><span>Your phone reads it aloud</span>
+        </button>
+        <button type="button" class="task" data-task="caption">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+          <b>Captions</b><span>Post captions + hashtags</span>
+        </button>
+        <button type="button" class="task" data-task="chat">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+          <b>Ask / Any task</b><span>Questions, ideas, rewriting</span>
+        </button>
+      </div>
+
+      <div class="route" id="routeBox" aria-live="polite"></div>
+
+      <div class="grid side">
+        <div>
+          <div class="field">
+            <label for="topic" id="topicLabel">Your topic or idea</label>
+            <textarea id="topic" placeholder="e.g. A man survived 11 days alone in the jungle after a plane crash"></textarea>
+          </div>
+          <div class="grid two">
+            <div class="field">
+              <label for="tone">Tone</label>
+              <select id="tone">
+                <option value="gripping and emotional">Gripping / emotional</option>
+                <option value="funny and light">Funny / light</option>
+                <option value="calm and educational">Calm / educational</option>
+                <option value="bold and sales-driven">Bold / sales</option>
+                <option value="warm and friendly">Warm / friendly</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="length">Length / format</label>
+              <select id="length">
+                <option value="30 seconds, vertical 9:16">30 seconds · 9:16</option>
+                <option value="60 seconds, vertical 9:16" selected>60 seconds · 9:16</option>
+                <option value="90 seconds, vertical 9:16">90 seconds · 9:16</option>
+                <option value="3 minutes, vertical 9:16">3 minutes · 9:16</option>
+                <option value="square 1:1 post">Square 1:1 post</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <label for="provider">Text provider <span class="hint">(image &amp; voice need none)</span></label>
+            <select id="provider">
+              <option value="offline" selected>Offline starter — no key, instant</option>
+              <option value="pollinations">Pollinations text — no key, slow &amp; limited</option>
+              <option value="groq">Groq free — paste your key</option>
+              <option value="openrouter">OpenRouter free models — paste your key</option>
+              <option value="gemini">Gemini free — connects in the APK build</option>
+            </select>
+          </div>
+          <div class="field" id="keyField" style="display:none">
+            <label for="apiKey">Your free API key <span class="hint">(this tab only, never saved)</span></label>
+            <input type="password" id="apiKey" autocomplete="off" placeholder="Paste key here — do not send it in chat">
+          </div>
+          <div class="field" id="modelField" style="display:none">
+            <label for="model">Model</label>
+            <input type="text" id="model" autocomplete="off">
+          </div>
+          <p class="note" style="margin:0"><b>Key rule:</b> every user brings their own free key. It is never built into the app — anyone could extract it and burn the quota.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="generateBtn">Generate</button>
+        <button type="button" class="btn ghost" id="exampleBtn">Use an example</button>
+        <button type="button" class="btn ghost" id="stopVoiceBtn" style="display:none">Stop voice</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+
+      <div class="result" id="resultBox">
+        <div class="result-head">
+          <h3 id="resultTitle">Result</h3>
+          <span class="badge" id="resultBadge"></span>
+        </div>
+        <img class="gen" id="resultImg" alt="" style="display:none">
+        <div class="output" id="output"></div>
+        <div class="actions" style="margin-top:14px">
+          <button type="button" class="btn small" id="copyBtn">Copy result</button>
+          <button type="button" class="btn small ghost" id="downloadBtn">Download .txt</button>
+          <button type="button" class="btn small ghost" id="speakBtn">Read aloud</button>
+          <a class="btn small ghost" id="openImgBtn" href="#" target="_blank" rel="noopener" style="display:none">Open image full size</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROVIDERS ============ -->
+  <section id="providers">
+    <h2>Free providers inside the hub</h2>
+    <p class="section-lede">No single free API does everything well, so the hub routes each task to the best free option and falls back when a limit is hit. Limits change often — the router design is what keeps it working.</p>
+    <div class="cards three">
+      <article class="card">
+        <span class="kind">Text · Script · Chat</span>
+        <h3>Groq free<span class="tag key">Own key</span></h3>
+        <p>Very fast open models on a free plan, no payment method to start. Daily request and token caps apply.</p>
+        <ul><li>Default model here: <b>openai/gpt-oss-20b</b></li><li>Best for scripts &amp; captions</li></ul>
+        <a href="https://byoklist.com/guides/groq-api-key" target="_blank" rel="noopener">How to get a free Groq key →</a>
+      </article>
+      <article class="card">
+        <span class="kind">Text · Many models</span>
+        <h3>OpenRouter free<span class="tag key">Own key</span></h3>
+        <p>One key, many models. Models ending in <b>:free</b> cost nothing; the <b>openrouter/free</b> router picks an available one for you.</p>
+        <ul><li>Free requests are capped per day</li><li>Only ever route to :free models</li></ul>
+        <a href="https://www.aiblogly.com/how-to-get-openrouter-api-key-for-free" target="_blank" rel="noopener">How to get a free OpenRouter key →</a>
+      </article>
+      <article class="card">
+        <span class="kind">Text · Script · Chat</span>
+        <h3>Gemini free tier<span class="tag key">Own key</span></h3>
+        <p>Free key from Google AI Studio, no card for the free tier. In the APK it connects natively; in this web prototype use Groq or OpenRouter.</p>
+        <ul><li>Strong long scripts &amp; rewriting</li><li>Quota is per project/key</li></ul>
+        <a href="https://startupcredits.fyi/blog/gemini-api-key/" target="_blank" rel="noopener">How to get a free Gemini key →</a>
+      </article>
+      <article class="card">
+        <span class="kind">Image</span>
+        <h3>Pollinations<span class="tag free">No key</span></h3>
+        <p>Free image generation from a simple URL. The classic free route is paced — roughly one image at a time, with a wait between requests — so the hub queues instead of spamming.</p>
+        <ul><li>Scene images for the Video Maker</li><li>Thumbnails &amp; post graphics</li></ul>
+        <a href="https://aifrontierpost.com/articles/pollinations-free-ai-api-no-key-tutorial/" target="_blank" rel="noopener">Pollinations free API, hands-on →</a>
+      </article>
+      <article class="card">
+        <span class="kind">Voice</span>
+        <h3>Phone text-to-speech<span class="tag free">No key</span></h3>
+        <p>The voice already inside Android reads scripts aloud. Zero cost, works offline, no quota — the reliable base layer for voiceovers.</p>
+        <ul><li>Preview any script instantly</li><li>Try it in the Create box above</li></ul>
+      </article>
+      <article class="card">
+        <span class="kind">Video</span>
+        <h3>Assembled on the phone<span class="tag free">Phase 2</span></h3>
+        <p>Truly free video APIs are rare, slow or watermarked. The honest free route: AI writes the script, the hub makes scene images + voice, then stitches them into an MP4 on the device.</p>
+        <ul><li>Export 720p max · 360p data-saving</li><li>Captions burned in for silent viewers</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section id="plan">
+    <h2>The plan</h2>
+    <p class="section-lede">One codebase, two releases: a website/PWA people can open from a link today, then the same code wrapped as an Android APK. No Play Store fee until sales justify it.</p>
+    <div class="flow">
+      <div class="step"><div class="num">1</div><h3>Pick a task</h3><p>Video, script, image, voice, captions or any question — big tap targets, one column, 360px-first.</p></div>
+      <div class="step"><div class="num">2</div><h3>Router chooses</h3><p>The hub sends the job to the best free provider for that task, using the user's own key where one is needed.</p></div>
+      <div class="step"><div class="num">3</div><h3>Fallback, not failure</h3><p>Limit hit or provider down? The hub tries the next free route and tells the user plainly what happened.</p></div>
+      <div class="step"><div class="num">4</div><h3>Export &amp; post</h3><p>Copy text, download the script, save the image — Phase 2 adds one-tap MP4 export for TikTok/Reels.</p></div>
+    </div>
+
+    <div class="grid two" style="margin-top:16px">
+      <div class="note"><b>Money angle:</b> the free hub builds the audience. The paid offer is a branded custom version for Nexora Lab clients — their colours, their tasks, their key — with 60% deposit before work starts. Nothing is paid upfront to build v1.</div>
+      <div class="warnbox"><b>Ban-safety rules:</b> no scraping sites that forbid it, no bypassing rate limits, no shared/borrowed keys, no fake “unlimited” claims. Free tiers stay free only while we respect their terms.</div>
+    </div>
+  </section>
+
+  <!-- ============ APK ============ -->
+  <section id="apk">
+    <h2>Starter APK structure</h2>
+    <p class="section-lede">Capacitor wraps the web app into a real Android project. Minimum Android 8.0 (API 26) so it runs on older phones and every newer one.</p>
+
+    <div class="grid two">
+      <div>
+        <div class="code-head"><h3>Project folders</h3><button type="button" class="btn small ghost" data-copy="treeCode">Copy</button></div>
+        <pre class="code" id="treeCode">nexora-ai-hub/
+├─ www/                  ← the web app (this prototype)
+│  ├─ index.html
+│  ├─ manifest.webmanifest
+│  ├─ sw.js              ← offline shell
+│  └─ icons/
+├─ src/
+│  ├─ router.js          ← picks free provider + fallback
+│  ├─ providers/
+│  │  ├─ groq.js
+│  │  ├─ openrouter.js
+│  │  ├─ gemini.js
+│  │  ├─ pollinations.js ← image, no key
+│  │  └─ tts.js          ← phone voice, no key
+│  └─ video/
+│     ├─ scenes.js       ← script → scene list
+│     └─ stitch.js       ← Phase 2: MP4 export
+├─ capacitor.config.ts
+├─ android/              ← generated native project
+│  └─ app/build.gradle   ← minSdkVersion 26
+└─ README.md</pre>
+      </div>
+      <div>
+        <div class="code-head"><h3>capacitor.config.ts</h3><button type="button" class="btn small ghost" data-copy="capCode">Copy</button></div>
+        <pre class="code" id="capCode">import type { CapacitorConfig }
+  from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'lab.nexora.aihub',
+  appName: 'Nexora AI Hub',
+  webDir: 'www',
+  backgroundColor: '#0b1220',
+  android: {
+    // Android 8.0 (API 26) and higher
+    minWebViewVersion: 60
+  }
+};
+
+export default config;</pre>
+        <div class="code-head" style="margin-top:18px"><h3>android/app/build.gradle (key lines)</h3><button type="button" class="btn small ghost" data-copy="gradleCode">Copy</button></div>
+        <pre class="code" id="gradleCode">android {
+    defaultConfig {
+        applicationId "lab.nexora.aihub"
+        minSdkVersion 26   // Android 8.0
+        targetSdkVersion 35
+        versionCode 1
+        versionName "1.0"
+    }
+}</pre>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;font-size:19px">Android 8.0+ checklist — built into this prototype</h3>
+      <ul class="check">
+        <li><span class="tick">✓</span><span><b>minSdkVersion 26</b> — installs on Android 8.0 through the latest phones.</span></li>
+        <li><span class="tick">✓</span><span><b>360px-first, single column</b> — no sideways scrolling on small screens.</span></li>
+        <li><span class="tick">✓</span><span><b>48px tap targets</b> — buttons and inputs sized for thumbs.</span></li>
+        <li><span class="tick">✓</span><span><b>Plain classic JavaScript</b> — no modern-only syntax that breaks old Chrome/WebView.</span></li>
+        <li><span class="tick">✓</span><span><b>System fonts, flat colours</b> — fast load, low data, Nexora slate + steel-blue.</span></li>
+        <li><span class="tick">✓</span><span><b>720p max / 360p data-saving</b> planned for video export, to respect data costs.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ ROADMAP ============ -->
+  <section id="roadmap">
+    <h2>Roadmap &amp; your next steps</h2>
+    <p class="section-lede">Free at every step until a client pays. Each phase is usable on its own — nothing waits on the Play Store.</p>
+    <div class="phase">
+      <article class="card"><span class="when">Phase 1 · Now</span><h3>Prototype PWA</h3><p>This page: tasks, provider router, image + voice with no key, text via your own free key or the offline starter.</p></article>
+      <article class="card"><span class="when">Phase 2</span><h3>Video stitch</h3><p>Script → scene images → voice → captions → MP4 export on the phone, 720p / 360p.</p></article>
+      <article class="card"><span class="when">Phase 3</span><h3>APK build</h3><p>Capacitor wrap, Android 8.0 minimum, direct APK sharing for testing. Play Store only when sales justify the fee.</p></article>
+      <article class="card"><span class="when">Phase 4</span><h3>Nexora client offer</h3><p>Branded custom hubs for clients — 60% deposit first, built from this same starter.</p></article>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h3 style="margin:0 0 14px;font-size:19px">Hemmar — your taps, one after the other</h3>
+      <ol class="next">
+        <li><b>Test Image + Voice above</b> — no key, ₦0. Tell me done or blocked.</li>
+        <li><b>Get ONE free text key</b> — Groq or OpenRouter from the guides above. Paste it in the app only, never in chat.</li>
+        <li><b>Say “host it”</b> — the PWA goes live on free hosting so you and Isaiah can open and install it from a link.</li>
+        <li><b>Test one short video plan</b> — then Phase 2 (MP4 stitch) gets built.</li>
+        <li><b>APK test on your phone</b> — Android 8.0+, direct share, no store fee.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    Nexora AI Hub prototype · Nexora Lab colours: flat dark slate + calm steel-blue · Free-tier limits belong to each provider and can change; the hub falls back instead of failing.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var task = "video";
+  var lastResultText = "";
+
+  var routes = {
+    video:   "<b>Route:</b> Script (Groq / OpenRouter / Gemini free) → scene images (Pollinations, no key) → voice (phone TTS) → MP4 stitch in Phase 2.",
+    script:  "<b>Route:</b> Groq free → OpenRouter :free → Gemini free. Offline starter works with no key.",
+    image:   "<b>Route:</b> Pollinations free image — no key. One image at a time; wait between requests.",
+    voice:   "<b>Route:</b> Your phone's built-in voice — no key, works offline.",
+    caption: "<b>Route:</b> Groq free → OpenRouter :free. Offline starter gives ready captions + hashtags.",
+    chat:    "<b>Route:</b> Groq free → OpenRouter :free → Gemini free. Offline starter builds a strong prompt pack."
+  };
+  var labels = {
+    video: "Your video topic or story",
+    script: "What is the script about?",
+    image: "Describe the image",
+    voice: "Text to read aloud",
+    caption: "What is the post about?",
+    chat: "Your question or task"
+  };
+  var examples = {
+    video: "A young pilot survived 11 days alone in the jungle after a plane crash, then walked out alive",
+    script: "Why your small business needs a website in 2026, for Nigerian shop owners",
+    image: "A young African tech founder in a dark slate-blue studio, laptops and city lights behind him, cinematic",
+    voice: "Welcome to Nexora AI Hub. One hub, every free AI route. Pick a task and create.",
+    caption: "Launching Nexora AI Hub — free AI tools for video, scripts, images and voice, built phone-first in Nigeria",
+    chat: "Give me 5 content ideas for a phone-only creator who wants to sell digital products"
+  };
+  var defaultModels = { groq: "openai/gpt-oss-20b", openrouter: "openrouter/free" };
+
+  function el(id) { return document.getElementById(id); }
+  var topicEl = el("topic"), toneEl = el("tone"), lengthEl = el("length"),
+      providerEl = el("provider"), keyEl = el("apiKey"), modelEl = el("model"),
+      statusEl = el("status"), resultBox = el("resultBox"), outputEl = el("output"),
+      resultTitle = el("resultTitle"), resultBadge = el("resultBadge"),
+      resultImg = el("resultImg"), openImgBtn = el("openImgBtn"),
+      generateBtn = el("generateBtn"), stopVoiceBtn = el("stopVoiceBtn");
+
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function refreshTask() {
+    var buttons = document.querySelectorAll("#tasks .task");
+    for (var i = 0; i < buttons.length; i++) {
+      if (buttons[i].getAttribute("data-task") === task) buttons[i].className = "task active";
+      else buttons[i].className = "task";
+    }
+    el("routeBox").innerHTML = routes[task];
+    el("topicLabel").textContent = labels[task];
+    topicEl.placeholder = "e.g. " + examples[task];
+    generateBtn.textContent =
+      task === "image" ? "Generate image" :
+      task === "voice" ? "Speak it" :
+      task === "video" ? "Build video plan" : "Generate";
+  }
+
+  var taskButtons = document.querySelectorAll("#tasks .task");
+  for (var i = 0; i < taskButtons.length; i++) {
+    taskButtons[i].addEventListener("click", function () {
+      task = this.getAttribute("data-task");
+      refreshTask();
+      setStatus("");
+    });
+  }
+
+  function refreshProvider() {
+    var p = providerEl.value;
+    var needsKey = (p === "groq" || p === "openrouter");
+    el("keyField").style.display = needsKey ? "block" : "none";
+    el("modelField").style.display = needsKey ? "block" : "none";
+    if (needsKey && defaultModels[p]) modelEl.value = defaultModels[p];
+    if (p === "gemini") {
+      setStatus("Gemini connects natively in the APK build. For this web prototype, pick Groq, OpenRouter, Pollinations or the offline starter.", "warn");
+    } else if (p === "pollinations") {
+      setStatus("Pollinations text needs no key, but the free route is slow and paced. If it fails, the offline starter still works.", "");
+    } else {
+      setStatus("");
+    }
+  }
+  providerEl.addEventListener("change", refreshProvider);
+
+  el("exampleBtn").addEventListener("click", function () {
+    topicEl.value = examples[task];
+    topicEl.focus();
+  });
+
+  function cleanTopic() {
+    var t = topicEl.value.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return t;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function keywords(t) {
+    var stop = { the:1, and:1, for:1, with:1, after:1, then:1, that:1, this:1, from:1, your:1, you:1, who:1, was:1, were:1, are:1, into:1, alone:1 };
+    var words = t.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
+    var out = [];
+    for (var i = 0; i < words.length && out.length < 6; i++) {
+      if (words[i].length > 3 && !stop[words[i]] && out.indexOf(words[i]) === -1) out.push(words[i]);
+    }
+    return out;
+  }
+
+  /* ---------- offline starter generators ---------- */
+  function offlineVideo(t, tone, length) {
+    var scenes = length.indexOf("30") === 0 ? 4 : length.indexOf("90") === 0 ? 7 : length.indexOf("3 min") === 0 ? 10 : 6;
+    var beats = [
+      ["The hook", "Open on the most shocking moment. No intro, no greeting.", "Nobody believed this could happen…"],
+      ["The setup", "Show who, where, and what normal looked like before.", "It started like an ordinary day."],
+      ["The turn", "The moment everything changed. Push in close.", "Then, in seconds, everything changed."],
+      ["The struggle", "The hardest part. Let the silence and sound carry it.", "This is where most people would give up."],
+      ["The decision", "One choice that changed the outcome.", "One decision changed everything."],
+      ["The climb", "Progress, step by step. Faster cuts, rising energy.", "Step by step, the impossible started to move."],
+      ["The reveal", "The result nobody expected. Hold the shot.", "And then… this happened."],
+      ["The lesson", "What this means for the viewer, in one line.", "Here is what this teaches us."],
+      ["The echo", "Return to the opening image — now it means more.", "Remember where we started?"],
+      ["The close", "Final frame, calm and clear.", "Some stories refuse to end."]
+    ];
+    var lines = [];
+    lines.push("VIDEO PLAN — " + length);
+    lines.push("Topic: " + cap(t));
+    lines.push("Tone: " + tone);
+    lines.push("");
+    lines.push("HOOK (first 2 seconds, on-screen text):");
+    lines.push("“" + cap(t.split(",")[0]) + " — watch till the end.”");
+    lines.push("");
+    for (var i = 0; i < scenes; i++) {
+      var b = beats[Math.min(i, beats.length - 1)];
+      if (i === scenes - 1) b = beats[beats.length - 1];
+      lines.push("SCENE " + (i + 1) + " — " + b[0]);
+      lines.push("  Visual: " + b[1]);
+      lines.push("  Image prompt: cinematic vertical 9:16, " + t + ", " + b[0].toLowerCase() + " moment, dramatic light, no text");
+      lines.push("  Voice line: “" + b[2] + "”");
+      lines.push("  Caption on screen: " + b[2]);
+      lines.push("");
+    }
+    lines.push("CTA (last 3 seconds):");
+    lines.push("“Follow for part 2 — and tell me in the comments: what would you have done?”");
+    lines.push("");
+    lines.push("POST CAPTION:");
+    lines.push(cap(t) + ". Full story in the video — watch till the end. #" + keywords(t).join(" #"));
+    lines.push("");
+    lines.push("Next: generate each scene image in the Image task, record the voice lines in Voiceover, then stitch (Phase 2 does this in one tap).");
+    return lines.join("\n");
+  }
+
+  function offlineScript(t, tone, length) {
+    return [
+      "SCRIPT — " + length + " · " + tone,
+      "Topic: " + cap(t),
+      "",
+      "HOOK (0–3s): “Stop scrolling — " + t.charAt(0).toLowerCase() + t.slice(1) + ", and it matters more than you think.”",
+      "",
+      "BEAT 1 — The problem: Name the pain your viewer already feels. One sentence, no long intro.",
+      "BEAT 2 — The turn: “Here is what most people get wrong…” then the real insight about " + t + ".",
+      "BEAT 3 — The proof: One example, number or short story that makes it believable.",
+      "BEAT 4 — The steps: Give 3 clear actions the viewer can do today, phone-only if possible.",
+      "",
+      "CTA: “Save this, share it with one person who needs it, and follow for the next part.”",
+      "",
+      "On-screen text: hook line at the top, one keyword per beat, CTA at the end.",
+      "Tip: paste this structure into Groq/OpenRouter above and the AI will write the full word-for-word version."
+    ].join("\n");
+  }
+
+  function offlineCaption(t, tone) {
+    var tags = keywords(t);
+    var tagLine = "#" + tags.join(" #") + " #NexoraLab";
+    return [
+      "CAPTION OPTIONS — " + tone,
+      "",
+      "1. " + cap(t) + ". Watch till the end — the last part changes everything.",
+      "2. Nobody is talking about this: " + t.charAt(0).toLowerCase() + t.slice(1) + ".",
+      "3. I built this phone-first, free tools only. " + cap(t) + ".",
+      "4. Save this for later: " + t.charAt(0).toLowerCase() + t.slice(1) + ".",
+      "5. Part 1 is live. " + cap(t) + " — follow so you do not miss part 2.",
+      "",
+      "Hashtags: " + tagLine,
+      "",
+      "First comment (pin it): the link or the question that starts the conversation."
+    ].join("\n");
+  }
+
+  function offlineChat(t, tone) {
+    return [
+      "PROMPT PACK — ready to send to any free AI",
+      "",
+      "Copy this into Groq, OpenRouter or Gemini (or connect a key above and press Generate):",
+      "",
+      "“You are a practical expert. Task: " + t + ".",
+      "Tone: " + tone + ". Audience: phone-only creators in Nigeria with low data.",
+      "Give: (1) a short direct answer, (2) step-by-step actions I can do today for free,",
+      "(3) common mistakes to avoid, (4) one example. No fluff, no paid tools.”",
+      "",
+      "While you wait, the starter checklist:",
+      "• Define the exact outcome in one sentence.",
+      "• List what you already have (phone, accounts, time).",
+      "• Pick the smallest first step you can finish today.",
+      "• Note what “done” looks like before you start."
+    ].join("\n");
+  }
+
+  function offlineResult(t) {
+    if (task === "video") return offlineVideo(t, toneEl.value, lengthEl.value);
+    if (task === "script") return offlineScript(t, toneEl.value, lengthEl.value);
+    if (task === "caption") return offlineCaption(t, toneEl.value);
+    return offlineChat(t, toneEl.value);
+  }
+
+  function aiPrompt(t) {
+    var base = "Topic: " + t + "\nTone: " + toneEl.value + "\nFormat: " + lengthEl.value + "\n";
+    if (task === "video") return base + "Create a complete short-video plan: a 2-second hook, numbered scenes (visual description, image-generation prompt, exact voice line, on-screen caption for each), a closing CTA, and a post caption with hashtags. Vertical 9:16. Practical for a phone-only creator.";
+    if (task === "script") return base + "Write a word-for-word short video script with a strong 3-second hook, clear beats, and a CTA. Mark on-screen text separately.";
+    if (task === "caption") return base + "Write 5 post caption options in this tone, plus hashtags and a pinned first comment.";
+    return "Task: " + t + "\nTone: " + toneEl.value + "\nAnswer directly and practically: short answer first, then step-by-step actions, mistakes to avoid, and one example. Free tools only, phone-friendly.";
+  }
+
+  function showResult(title, badge, badgeClass, text) {
+    resultTitle.textContent = title;
+    resultBadge.textContent = badge;
+    resultBadge.className = "badge" + (badgeClass ? " " + badgeClass : "");
+    outputEl.textContent = text;
+    lastResultText = text;
+    resultBox.className = "result show";
+    resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* ---------- voice ---------- */
+  function speak(text) {
+    if (!("speechSynthesis" in window)) {
+      setStatus("This browser has no built-in voice. In the APK, Android text-to-speech handles it.", "err");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var clean = text.replace(/[#*“”"]/g, "").slice(0, 1200);
+    var u = new SpeechSynthesisUtterance(clean);
+    u.rate = 0.98;
+    u.onend = function () { stopVoiceBtn.style.display = "none"; };
+    u.onerror = function () { stopVoiceBtn.style.display = "none"; };
+    window.speechSynthesis.speak(u);
+    stopVoiceBtn.style.display = "inline-flex";
+    setStatus("Speaking… tap Stop voice anytime.", "ok");
+  }
+  stopVoiceBtn.addEventListener("click", function () {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopVoiceBtn.style.display = "none";
+    setStatus("Voice stopped.", "");
+  });
+
+  /* ---------- providers ---------- */
+  function callOpenAiCompatible(url, key, model, prompt, done) {
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: "system", content: "You are Nexora AI Hub, a practical assistant for phone-only creators. Be direct, structured and free-tools only." },
+          { role: "user", content: prompt }
+        ]
+      })
+    }).then(function (res) {
+      return res.text().then(function (body) {
+        var data = null;
+        try { data = JSON.parse(body); } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = data && data.error && data.error.message ? data.error.message : ("HTTP " + res.status);
+          done(new Error(msg), null);
+          return;
+        }
+        var text = data && data.choices && data.choices[0] && data.choices[0].message
+          ? data.choices[0].message.content : "";
+        if (!text) { done(new Error("The provider returned an empty answer."), null); return; }
+        done(null, text);
+      });
+    }).catch(function (err) { done(err, null); });
+  }
+
+  function generate() {
+    var t = cleanTopic();
+    if (!t) {
+      setStatus("Type a topic first — or tap “Use an example”.", "warn");
+      topicEl.focus();
+      return;
+    }
+    resultImg.style.display = "none";
+    openImgBtn.style.display = "none";
+
+    if (task === "image") {
+      var prompt = t + ", cinematic, detailed, no text, no watermark";
+      var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+                "?width=768&height=1024&seed=" + Math.floor(Math.random() * 100000);
+      generateBtn.disabled = true;
+      setStatus("Generating image on the free Pollinations route… this can take a while. One at a time.", "");
+      resultImg.alt = "AI image: " + t;
+      resultImg.onload = function () {
+        generateBtn.disabled = false;
+        resultImg.style.display = "block";
+        openImgBtn.href = url;
+        openImgBtn.style.display = "inline-flex";
+        showResult("Your image", "Pollinations · no key", "",
+          "Prompt used:\n" + prompt + "\n\nSave it with “Open image full size”, then long-press to download on your phone.\nFree route is paced — wait before generating the next one.");
+        setStatus("Image ready.", "ok");
+      };
+      resultImg.onerror = function () {
+        generateBtn.disabled = false;
+        setStatus("The free image route did not answer — it is paced and sometimes busy. Wait a minute and try once more, or shorten the description.", "err");
+      };
+      resultImg.src = url;
+      return;
+    }
+
+    if (task === "voice") {
+      showResult("Voiceover text", "Phone voice · no key", "", t);
+      speak(t);
+      return;
+    }
+
+    var p = providerEl.value;
+
+    if (p === "offline") {
+      showResult(task === "video" ? "Video plan" : "Starter result",
+        "Offline starter · no key", "offline", offlineResult(t));
+      setStatus("Done — offline starter. Connect a free key above for the AI-written version.", "ok");
+      return;
+    }
+
+    if (p === "gemini") {
+      showResult("Starter result", "Offline starter · no key", "offline", offlineResult(t));
+      setStatus("Gemini connects in the APK build, so here is the offline starter. Groq/OpenRouter work in this prototype.", "warn");
+      return;
+    }
+
+    generateBtn.disabled = true;
+    setStatus("Asking the free provider…", "");
+
+    if (p === "pollinations") {
+      var q = aiPrompt(t).slice(0, 900);
+      fetch("https://text.pollinations.ai/" + encodeURIComponent(q))
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function (text) {
+          generateBtn.disabled = false;
+          if (!text || text.length < 20) throw new Error("empty");
+          showResult("AI result", "Pollinations text · no key", "", text);
+          setStatus("Done via Pollinations free text.", "ok");
+        })
+        .catch(function () {
+          generateBtn.disabled = false;
+          showResult("Starter result", "Offline starter · fallback", "offline", offlineResult(t));
+          setStatus("Pollinations text did not answer (free route is paced). Here is the offline starter instead — no dead end.", "warn");
+        });
+      return;
+    }
+
+    var key = keyEl.value.replace(/\s+/g, "");
+    if (!key) {
+      generateBtn.disabled = false;
+      showResult("Starter result", "Offline starter · fallback", "offline", offlineResult(t));
+      setStatus("No key pasted yet, so here is the offline starter. Paste your own free key above for the AI-written version.", "warn");
+      return;
+    }
+    var url = p === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions";
+    var model = modelEl.value.replace(/^\s+|\s+$/g, "") || defaultModels[p];
+    callOpenAiCompatible(url, key, model, aiPrompt(t), function (err, text) {
+      generateBtn.disabled = false;
+      if (err) {
+        showResult("Starter result", "Offline starter · fallback", "offline", offlineResult(t));
+        setStatus("Provider said: " + err.message + " — here is the offline starter so you are never stuck. Check the key/model, or switch provider.", "err");
+        return;
+      }
+      showResult("AI result", (p === "groq" ? "Groq free" : "OpenRouter free") + " · " + model, "", text);
+      setStatus("Done. Your key was used only for this request and is not saved.", "ok");
+    });
+  }
+  generateBtn.addEventListener("click", generate);
+
+  /* ---------- result actions ---------- */
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied ✓";
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  el("copyBtn").addEventListener("click", function () { copyText(lastResultText, this); });
+  el("speakBtn").addEventListener("click", function () { speak(lastResultText); });
+  el("downloadBtn").addEventListener("click", function () {
+    var blob = new Blob([lastResultText], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nexora-ai-hub-" + task + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  var copyBtns = document.querySelectorAll("[data-copy]");
+  for (var j = 0; j < copyBtns.length; j++) {
+    copyBtns[j].addEventListener("click", function () {
+      copyText(el(this.getAttribute("data-copy")).textContent, this);
+    });
+  }
+
+  refreshTask();
+  refreshProvider();
+})();
+</script>
+</body>
+</html>
